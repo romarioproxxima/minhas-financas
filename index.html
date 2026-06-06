@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>minhas finanças</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --azul:#1a73e8; --azul-escuro:#1557b0; --verde:#34a853; --vermelho:#ea4335;
+    --amarelo:#fbbc04; --cinza:#5f6368; --cinza-claro:#f1f3f4;
+    --sombra:0 1px 3px rgba(60,64,67,.15), 0 4px 8px rgba(60,64,67,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+  body{background:#e8eaed;display:flex;justify-content:center;min-height:100vh}
+  .app{width:100%;max-width:480px;background:#fff;min-height:100vh;position:relative;box-shadow:0 0 24px rgba(0,0,0,.12)}
+  .tela{display:none;padding:24px;min-height:100vh}
+  .tela.ativa{display:block}
+
+  /* LOGO */
+  .logo-wrap{text-align:center;margin-top:48px}
+  .logo-svg{width:120px;height:90px}
+  .logo-nome{font-size:30px;margin-top:8px}
+  .logo-nome b{color:#202124;font-weight:700}
+  .logo-nome span{color:var(--azul);font-weight:700}
+  .slogan{color:var(--cinza);margin-top:8px;font-size:15px}
+  .ilustracao{display:block;margin:36px auto;width:260px}
+
+  /* BOTÕES / FORM */
+  .btn{display:block;width:100%;padding:15px;border:none;border-radius:28px;font-size:16px;font-weight:600;cursor:pointer;transition:.2s}
+  .btn-azul{background:var(--azul);color:#fff}
+  .btn-azul:hover{background:var(--azul-escuro)}
+  .btn-claro{background:#f6f9fe;color:var(--azul);margin-top:12px}
+  .btn-claro:hover{background:#e8f0fe}
+  .btn-verde{background:var(--verde);color:#fff}
+  .voltar{background:none;border:none;color:var(--azul);font-size:15px;cursor:pointer;padding:4px 0;margin-bottom:16px}
+  h2.titulo{color:#202124;font-size:22px;margin-bottom:20px}
+  .campo{margin-bottom:14px}
+  .campo label{display:block;font-size:13px;color:var(--cinza);margin-bottom:6px;font-weight:600}
+  .campo input,.campo select{width:100%;padding:12px 14px;border:1px solid #dadce0;border-radius:10px;font-size:15px;outline:none;background:#fff}
+  .campo input:focus,.campo select:focus{border-color:var(--azul);box-shadow:0 0 0 2px rgba(26,115,232,.15)}
+  .linha2{display:flex;gap:10px}
+  .linha2 .campo{flex:1}
+  .erro{color:var(--vermelho);font-size:13px;margin:-6px 0 12px;display:none}
+
+  /* TOPO + NAV */
+  .topo{background:linear-gradient(135deg,var(--azul),#4f9cf7);color:#fff;padding:20px 20px 24px;border-radius:0 0 24px 24px}
+  .topo-linha{display:flex;justify-content:space-between;align-items:center}
+  .topo .ola{font-size:13px;opacity:.9}
+  .topo .nome-user{font-size:19px;font-weight:700}
+  .icone-btn{background:rgba(255,255,255,.2);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px;margin-left:8px}
+  .saldo-label{margin-top:14px;font-size:13px;opacity:.9}
+  .saldo-valor{font-size:32px;font-weight:700;margin-top:2px}
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #e0e0e0;display:none;z-index:8}
+  .nav.visivel{display:flex}
+  .nav button{flex:1;background:none;border:none;padding:9px 0 10px;cursor:pointer;color:var(--cinza);font-size:11px;font-weight:600}
+  .nav button .nico{display:block;font-size:20px;margin-bottom:2px}
+  .nav button.ativo{color:var(--azul)}
+  .pagina{display:none;padding-bottom:140px}
+  .pagina.ativa{display:block}
+
+  /* COMPONENTES */
+  .mes-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px 0 6px}
+  .mes-nav button{background:var(--cinza-claro);border:none;width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer;color:var(--cinza)}
+  .mes-nav .mes-atual{font-weight:700;color:#202124;font-size:15px;min-width:140px;text-align:center;text-transform:capitalize}
+  .cards{display:flex;gap:12px;padding:0 18px;margin-top:8px}
+  .card{flex:1;background:#fff;border:1px solid #eee;border-radius:14px;padding:13px;box-shadow:var(--sombra)}
+  .card .c-label{font-size:12px;color:var(--cinza)}
+  .card .c-valor{font-size:17px;font-weight:700;margin-top:4px}
+  .c-verde{color:var(--verde)} .c-vermelho{color:var(--vermelho)} .c-azul{color:var(--azul)}
+  .secao{padding:14px 18px 0}
+  .secao h3{font-size:15px;color:#202124;margin:12px 0 8px;display:flex;justify-content:space-between;align-items:center}
+  .add-mini{background:#e8f0fe;color:var(--azul);border:none;border-radius:16px;padding:5px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .grafico-box{background:#fff;border:1px solid #eee;border-radius:14px;padding:14px;box-shadow:var(--sombra);margin-bottom:14px}
+  .vazio{text-align:center;color:var(--cinza);padding:24px 0;font-size:14px}
+
+  .transacao{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #f1f3f4}
+  .t-icone{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+  .t-info{flex:1;min-width:0}
+  .t-desc{font-size:14px;font-weight:600;color:#202124;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-cat{font-size:11.5px;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-valor{font-size:13.5px;font-weight:700;white-space:nowrap}
+  .t-del{background:none;border:none;color:#bbb;font-size:15px;cursor:pointer;padding:4px}
+  .t-del:hover{color:var(--vermelho)}
+
+  .item-lista{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #eee;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:var(--sombra)}
+  .il-cor{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;flex-shrink:0}
+  .il-info{flex:1;min-width:0}
+  .il-nome{font-size:15px;font-weight:600;color:#202124}
+  .il-sub{font-size:12px;color:var(--cinza);margin-top:2px}
+  .il-valor{text-align:right}
+  .il-valor .v1{font-size:15px;font-weight:700}
+  .il-valor .v2{font-size:11px;color:var(--cinza)}
+  .il-acoes button{background:none;border:none;color:#bbb;cursor:pointer;font-size:14px;padding:3px 4px}
+  .il-acoes button:hover{color:var(--azul)}
+  .barra{height:6px;background:var(--cinza-claro);border-radius:3px;margin-top:6px;overflow:hidden}
+  .barra div{height:100%;border-radius:3px;background:var(--azul)}
+
+  .fatura-box{background:#fff;border:1px solid #eee;border-radius:14px;padding:16px;box-shadow:var(--sombra);margin-top:4px}
+  .chip{display:inline-block;background:var(--cinza-claro);color:var(--cinza);border-radius:12px;padding:2px 10px;font-size:11px;font-weight:600;margin-left:6px}
+  .chip.pago{background:#e6f4ea;color:var(--verde)}
+  .chip.aberta{background:#fef7e0;color:#b06000}
+
+  .resumo-linha{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f3f4;font-size:14px}
+  .resumo-linha b{color:#202124}
+
+  /* FAB / MODAL */
+  .fab{position:fixed;bottom:74px;width:56px;height:56px;border-radius:50%;background:var(--azul);color:#fff;font-size:28px;border:none;cursor:pointer;box-shadow:0 4px 12px rgba(26,115,232,.45);z-index:7;left:50%;transform:translateX(160px);display:none}
+  .fab.visivel{display:block}
+  @media(max-width:520px){.fab{left:auto;right:20px;transform:none}}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;align-items:flex-end;justify-content:center}
+  .modal-bg.aberto{display:flex}
+  .modal{background:#fff;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:22px;animation:sobe .25s ease}
+  @keyframes sobe{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .tipo-toggle{display:flex;gap:10px;margin-bottom:16px}
+  .tipo-toggle button{flex:1;padding:10px;border-radius:22px;border:2px solid #dadce0;background:#fff;font-weight:600;cursor:pointer;font-size:14px;color:var(--cinza)}
+  .tipo-toggle .sel-receita{border-color:var(--verde);background:#e6f4ea;color:var(--verde)}
+  .tipo-toggle .sel-despesa{border-color:var(--vermelho);background:#fce8e6;color:var(--vermelho)}
+  .cores-row{display:flex;gap:8px;flex-wrap:wrap}
+  .cores-row button{width:32px;height:32px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+  .cores-row button.sel{border-color:#202124}
+  .resp-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f3f4}
+  .resp-bola{width:34px;height:34px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .resp-item span{flex:1;font-size:14px;font-weight:600;color:#202124}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TELA INICIAL -->
+  <div class="tela ativa" id="tela-inicio">
+    <div class="logo-wrap">
+      <svg class="logo-svg" viewBox="0 0 120 90">
+        <rect x="14" y="42" width="16" height="28" rx="3" fill="#ea4335"/>
+        <rect x="36" y="30" width="16" height="40" rx="3" fill="#fbbc04"/>
+        <rect x="58" y="18" width="16" height="52" rx="3" fill="#fbbc04"/>
+        <rect x="80" y="8"  width="16" height="62" rx="3" fill="#34a853"/>
+        <path d="M10 80 Q 60 96 104 56" fill="none" stroke="#1a73e8" stroke-width="7" stroke-linecap="round"/>
+        <path d="M104 56 l-14 1 m14 -1 l-4 13" fill="none" stroke="#1a73e8" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+      <div class="logo-nome"><b>minhas</b><span>finanças</span></div>
+      <div class="slogan">Hora de colocar as finanças no azul!</div>
+    </div>
+    <svg class="ilustracao" viewBox="0 0 280 200">
+      <ellipse cx="140" cy="185" rx="120" ry="10" fill="#f1f3f4"/>
+      <g><ellipse cx="185" cy="150" rx="45" ry="13" fill="#f9ab00"/><ellipse cx="185" cy="143" rx="45" ry="13" fill="#fbbc04"/>
+      <ellipse cx="185" cy="128" rx="45" ry="13" fill="#f9ab00"/><ellipse cx="185" cy="121" rx="45" ry="13" fill="#fdd663"/>
+      <ellipse cx="185" cy="106" rx="45" ry="13" fill="#f9ab00"/><ellipse cx="185" cy="99" rx="45" ry="13" fill="#fbbc04"/></g>
+      <g><ellipse cx="75" cy="160" rx="38" ry="11" fill="#f9ab00"/><ellipse cx="75" cy="154" rx="38" ry="11" fill="#fdd663"/>
+      <ellipse cx="75" cy="141" rx="38" ry="11" fill="#f9ab00"/><ellipse cx="75" cy="135" rx="38" ry="11" fill="#fbbc04"/></g>
+      <circle cx="185" cy="62" r="16" fill="#3c4043"/>
+      <rect x="170" y="74" width="30" height="26" rx="8" fill="#fff" stroke="#dadce0"/>
+      <rect x="60" y="100" width="30" height="26" rx="8" fill="#1a73e8"/>
+      <circle cx="75" cy="92" r="13" fill="#3c4043"/>
+      <rect x="120" y="20" width="44" height="64" rx="8" fill="#3c4043"/>
+      <rect x="124" y="26" width="36" height="52" rx="4" fill="#fff"/>
+      <rect x="128" y="56" width="6" height="16" fill="#ea4335"/><rect x="137" y="48" width="6" height="24" fill="#fbbc04"/><rect x="146" y="40" width="6" height="32" fill="#34a853"/>
+      <circle cx="112" cy="22" r="11" fill="#fbbc04" stroke="#f9ab00" stroke-width="2"/>
+      <text x="112" y="27" text-anchor="middle" font-size="13" fill="#f9ab00" font-weight="bold">$</text>
+    </svg>
+    <button class="btn btn-azul" onclick="irPara('tela-cadastro')">Cadastrar</button>
+    <button class="btn btn-claro" onclick="irPara('tela-login')">Já sou cadastrado</button>
+  </div>
+
+  <!-- CADASTRO -->
+  <div class="tela" id="tela-cadastro">
+    <button class="voltar" onclick="irPara('tela-inicio')">‹ Voltar</button>
+    <h2 class="titulo">Criar conta</h2>
+    <div class="campo"><label>Nome</label><input id="cad-nome" placeholder="Seu nome"></div>
+    <div class="campo"><label>E-mail</label><input id="cad-email" type="email" placeholder="voce@email.com"></div>
+    <div class="campo"><label>Senha</label><input id="cad-senha" type="password" placeholder="Mínimo 4 caracteres"></div>
+    <div class="erro" id="cad-erro"></div>
+    <button class="btn btn-azul" onclick="cadastrar()">Cadastrar</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="tela" id="tela-login">
+    <button class="voltar" onclick="irPara('tela-inicio')">‹ Voltar</button>
+    <h2 class="titulo">Entrar</h2>
+    <div class="campo"><label>E-mail</label><input id="log-email" type="email" placeholder="voce@email.com"></div>
+    <div class="campo"><label>Senha</label><input id="log-senha" type="password" placeholder="Sua senha"></div>
+    <div class="erro" id="log-erro"></div>
+    <button class="btn btn-azul" onclick="entrar()">Entrar</button>
+  </div>
+
+  <!-- APP -->
+  <div class="tela" id="tela-app" style="padding:0">
+
+    <!-- PÁGINA INÍCIO -->
+    <div class="pagina ativa" id="pag-home">
+      <div class="topo">
+        <div class="topo-linha">
+          <div><div class="ola">Olá,</div><div class="nome-user" id="dash-nome"></div></div>
+          <div>
+            <button class="icone-btn" title="Responsáveis" onclick="abrirResp()">👥</button>
+            <button class="icone-btn" title="Sair" onclick="sair()">⏻</button>
+          </div>
+        </div>
+        <div class="saldo-label">Saldo do mês</div>
+        <div class="saldo-valor" id="dash-saldo">R$ 0,00</div>
+      </div>
+      <div class="mes-nav">
+        <button onclick="mudarMes(-1)">‹</button>
+        <div class="mes-atual" id="dash-mes"></div>
+        <button onclick="mudarMes(1)">›</button>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="c-label">Receitas</div><div class="c-valor c-verde" id="dash-receitas">R$ 0,00</div></div>
+        <div class="card"><div class="c-label">Despesas</div><div class="c-valor c-vermelho" id="dash-despesas">R$ 0,00</div></div>
+      </div>
+      <div class="secao">
+        <h3>Transações</h3>
+        <div id="lista-transacoes"></div>
+      </div>
+    </div>
+
+    <!-- PÁGINA CONTAS -->
+    <div class="pagina" id="pag-contas">
+      <div class="topo">
+        <div class="topo-linha"><div class="nome-user">Contas</div></div>
+        <div class="saldo-label">Saldo total em contas</div>
+        <div class="saldo-valor" id="contas-total">R$ 0,00</div>
+      </div>
+      <div class="secao">
+        <h3>Minhas contas <button class="add-mini" onclick="abrirConta()">+ Nova</button></h3>
+        <div id="lista-contas"></div>
+      </div>
+    </div>
+
+    <!-- PÁGINA CARTÕES -->
+    <div class="pagina" id="pag-cartoes">
+      <div class="topo">
+        <div class="topo-linha"><div class="nome-user">Cartões de crédito</div></div>
+        <div class="saldo-label">Faturas em aberto</div>
+        <div class="saldo-valor" id="cartoes-aberto">R$ 0,00</div>
+      </div>
+      <div class="secao">
+        <h3>Meus cartões <span><button class="add-mini" id="btn-importar" onclick="importarPlanilha()">⤓ Importar planilha</button> <button class="add-mini" onclick="abrirCartao()">+ Novo</button></span></h3>
+        <div id="lista-cartoes"></div>
+        <div id="fatura-area"></div>
+      </div>
+    </div>
+
+    <!-- PÁGINA RELATÓRIOS -->
+    <div class="pagina" id="pag-relatorios">
+      <div class="topo">
+        <div class="topo-linha"><div class="nome-user">Relatórios</div></div>
+        <div class="saldo-label">Resultado do mês</div>
+        <div class="saldo-valor" id="rel-resultado">R$ 0,00</div>
+      </div>
+      <div class="mes-nav">
+        <button onclick="mudarMesRel(-1)">‹</button>
+        <div class="mes-atual" id="rel-mes"></div>
+        <button onclick="mudarMesRel(1)">›</button>
+      </div>
+      <div class="secao">
+        <h3>Minha análise — renda × minhas despesas</h3>
+        <div class="grafico-box">
+          <div class="linha2">
+            <div class="campo"><label>Responsável</label><select id="ma-resp" onchange="maRespId=this.value;renderRelatorios()"></select></div>
+            <div class="campo"><label>Renda mensal (R$)</label><input id="ma-renda" type="number" step="0.01" min="0" onchange="salvarRenda(this.value)"></div>
+          </div>
+          <div class="cards" style="padding:0;margin:2px 0 10px">
+            <div class="card"><div class="c-label">💰 Renda</div><div class="c-valor c-azul" id="ma-kpi-renda">R$ 0,00</div></div>
+            <div class="card"><div class="c-label">Minhas despesas</div><div class="c-valor c-vermelho" id="ma-kpi-desp">R$ 0,00</div></div>
+          </div>
+          <div class="cards" style="padding:0;margin:0 0 12px">
+            <div class="card"><div class="c-label">Saldo</div><div class="c-valor" id="ma-kpi-saldo">R$ 0,00</div></div>
+            <div class="card"><div class="c-label">Comprometido</div><div class="c-valor" id="ma-kpi-pct">0%</div></div>
+          </div>
+          <canvas id="graf-minha" height="190"></canvas>
+        </div>
+        <h3>Receitas × Despesas (6 meses)</h3>
+        <div class="grafico-box"><canvas id="graf-evolucao" height="190"></canvas></div>
+        <h3>Despesas por categoria</h3>
+        <div class="grafico-box"><canvas id="graf-categorias" height="200"></canvas><div class="vazio" id="graf-cat-vazio" style="display:none">Sem despesas neste mês</div></div>
+        <h3>Despesas por responsável</h3>
+        <div class="grafico-box"><canvas id="graf-resp" height="170"></canvas><div class="vazio" id="graf-resp-vazio" style="display:none">Nenhuma despesa com responsável neste mês</div></div>
+        <h3>Resumo do mês</h3>
+        <div class="grafico-box" id="rel-resumo"></div>
+      </div>
+    </div>
+
+    <button class="fab visivel" id="fab" onclick="abrirModalTr()">+</button>
+  </div>
+
+  <!-- NAV INFERIOR -->
+  <div class="nav" id="nav">
+    <button class="ativo" id="nav-home" onclick="navegar('home')"><span class="nico">🏠</span>Início</button>
+    <button id="nav-contas" onclick="navegar('contas')"><span class="nico">🏦</span>Contas</button>
+    <button id="nav-cartoes" onclick="navegar('cartoes')"><span class="nico">💳</span>Cartões</button>
+    <button id="nav-relatorios" onclick="navegar('relatorios')"><span class="nico">📊</span>Relatórios</button>
+  </div>
+
+  <!-- MODAL TRANSAÇÃO -->
+  <div class="modal-bg" id="modal-tr" onclick="if(event.target===this)fechar('modal-tr')">
+    <div class="modal">
+      <h2 class="titulo" style="margin-bottom:16px">Nova transação</h2>
+      <div class="tipo-toggle">
+        <button id="bt-receita" onclick="setTipo('receita')">▲ Receita</button>
+        <button id="bt-despesa" onclick="setTipo('despesa')">▼ Despesa</button>
+      </div>
+      <div class="campo"><label>Descrição</label><input id="tr-desc" placeholder="Ex.: Salário, Mercado..."></div>
+      <div class="linha2">
+        <div class="campo"><label>Valor (R$)</label><input id="tr-valor" type="number" step="0.01" min="0" placeholder="0,00"></div>
+        <div class="campo"><label>Data</label><input id="tr-data" type="date"></div>
+      </div>
+      <div class="campo"><label>Categoria</label><select id="tr-cat"></select></div>
+      <div class="campo"><label>Pagar com</label><select id="tr-pagto"></select></div>
+      <div class="campo" id="box-parcelas" style="display:none"><label>Parcelas</label><select id="tr-parcelas"></select></div>
+      <div class="campo"><label>Responsável</label><select id="tr-resp"></select></div>
+      <div class="erro" id="tr-erro"></div>
+      <button class="btn btn-azul" onclick="salvarTransacao()">Salvar</button>
+      <button class="btn btn-claro" onclick="fechar('modal-tr')">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL CONTA -->
+  <div class="modal-bg" id="modal-conta" onclick="if(event.target===this)fechar('modal-conta')">
+    <div class="modal">
+      <h2 class="titulo" id="conta-modal-titulo">Nova conta</h2>
+      <div class="campo"><label>Nome da conta</label><input id="ct-nome" placeholder="Ex.: Nubank, Carteira..."></div>
+      <div class="linha2">
+        <div class="campo"><label>Tipo</label><select id="ct-tipo"><option>Conta corrente</option><option>Poupança</option><option>Carteira</option><option>Investimentos</option><option>Outros</option></select></div>
+        <div class="campo"><label>Saldo inicial (R$)</label><input id="ct-saldo" type="number" step="0.01" placeholder="0,00"></div>
+      </div>
+      <div class="campo"><label>Cor</label><div class="cores-row" id="ct-cores"></div></div>
+      <div class="erro" id="ct-erro"></div>
+      <button class="btn btn-azul" onclick="salvarConta()">Salvar</button>
+      <button class="btn btn-claro" onclick="fechar('modal-conta')">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL CARTÃO -->
+  <div class="modal-bg" id="modal-cartao" onclick="if(event.target===this)fechar('modal-cartao')">
+    <div class="modal">
+      <h2 class="titulo" id="cartao-modal-titulo">Novo cartão</h2>
+      <div class="campo"><label>Nome do cartão</label><input id="cc-nome" placeholder="Ex.: Nubank, Inter Gold..."></div>
+      <div class="campo"><label>Limite (R$)</label><input id="cc-limite" type="number" step="0.01" min="0" placeholder="0,00"></div>
+      <div class="linha2">
+        <div class="campo"><label>Dia de fechamento</label><input id="cc-fech" type="number" min="1" max="28" placeholder="Ex.: 25"></div>
+        <div class="campo"><label>Dia de vencimento</label><input id="cc-venc" type="number" min="1" max="28" placeholder="Ex.: 5"></div>
+      </div>
+      <div class="campo"><label>Cor</label><div class="cores-row" id="cc-cores"></div></div>
+      <div class="erro" id="cc-erro"></div>
+      <button class="btn btn-azul" onclick="salvarCartao()">Salvar</button>
+      <button class="btn btn-claro" onclick="fechar('modal-cartao')">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL RESPONSÁVEIS -->
+  <div class="modal-bg" id="modal-resp" onclick="if(event.target===this)fechar('modal-resp')">
+    <div class="modal">
+      <h2 class="titulo">Responsáveis</h2>
+      <div id="lista-resp"></div>
+      <div class="linha2" style="margin-top:14px">
+        <div class="campo" style="flex:2"><input id="rp-nome" placeholder="Nome do responsável"></div>
+        <div class="campo"><button class="btn btn-azul" style="padding:12px" onclick="addResp()">Adicionar</button></div>
+      </div>
+      <div class="erro" id="rp-erro"></div>
+      <button class="btn btn-claro" onclick="fechar('modal-resp')">Fechar</button>
+    </div>
+  </div>
+
+  <!-- MODAL PAGAR FATURA -->
+  <div class="modal-bg" id="modal-pagar" onclick="if(event.target===this)fechar('modal-pagar')">
+    <div class="modal">
+      <h2 class="titulo">Pagar fatura</h2>
+      <div class="resumo-linha"><span id="pg-info"></span><b id="pg-valor"></b></div>
+      <div class="campo" style="margin-top:14px"><label>Debitar da conta</label><select id="pg-conta"></select></div>
+      <div class="erro" id="pg-erro"></div>
+      <button class="btn btn-verde" onclick="confirmarPagamento()">Confirmar pagamento</button>
+      <button class="btn btn-claro" onclick="fechar('modal-pagar')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================== DADOS ================== */
+const CATS = {
+  receita: ['Salário','Freelance','Investimentos','Outros'],
+  despesa: ['Alimentação','Moradia','Transporte','Lazer','Saúde','Educação','Compras','Assinaturas','Outros']
+};
+const ICONES = {Salário:'💼',Freelance:'💻',Investimentos:'📈',Alimentação:'🍽️',Moradia:'🏠',Transporte:'🚗',Lazer:'🎮',Saúde:'💊',Educação:'📚',Compras:'🛍️',Assinaturas:'🔁',Outros:'📌','Pagamento de fatura':'💳'};
+const CORES = ['#1a73e8','#ea4335','#fbbc04','#34a853','#9c27b0','#ff7043','#00acc1','#7e57c2','#5f6368'];
+
+let usuario=null, mesView=new Date(), mesRel=new Date(), tipoSel='despesa';
+let cartaoSel=null, faturaView=new Date(), faturaResp='', editId=null, corSel=CORES[0];
+let charts={};
+
+const store = {
+  get usuarios(){ return JSON.parse(localStorage.getItem('mf_usuarios')||'[]') },
+  set usuarios(v){ localStorage.setItem('mf_usuarios', JSON.stringify(v)) },
+  ler(chave){ return JSON.parse(localStorage.getItem('mf_'+chave+'_'+usuario.email)||'[]') },
+  gravar(chave,v){ localStorage.setItem('mf_'+chave+'_'+usuario.email, JSON.stringify(v)) }
+};
+const trs    = ()=>store.ler('tr');
+const contas = ()=>store.ler('contas');
+const cartoes= ()=>store.ler('cartoes');
+const resps  = ()=>store.ler('resp');
+
+const fmt = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const mesLabel = d => d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+const dataDe = t => new Date(t.data+'T12:00:00');
+
+/* ================== NAVEGAÇÃO ================== */
+function irPara(id){
+  document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa'));
+  document.getElementById(id).classList.add('ativa');
+  document.querySelectorAll('.erro').forEach(e=>e.style.display='none');
+  document.getElementById('nav').classList.toggle('visivel', id==='tela-app');
+}
+function navegar(p){
+  document.querySelectorAll('.pagina').forEach(x=>x.classList.remove('ativa'));
+  document.getElementById('pag-'+p).classList.add('ativa');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('ativo'));
+  document.getElementById('nav-'+p).classList.add('ativo');
+  document.getElementById('fab').classList.toggle('visivel', p==='home');
+  renderTudo();
+}
+function fechar(id){ document.getElementById(id).classList.remove('aberto'); }
+function abrir(id){ document.getElementById(id).classList.add('aberto'); }
+function mostrarErro(id,msg){ const e=document.getElementById(id); e.textContent=msg; e.style.display='block'; }
+
+/* ================== AUTENTICAÇÃO ================== */
+function cadastrar(){
+  const nome=document.getElementById('cad-nome').value.trim();
+  const email=document.getElementById('cad-email').value.trim().toLowerCase();
+  const senha=document.getElementById('cad-senha').value;
+  if(!nome||!email||senha.length<4) return mostrarErro('cad-erro','Preencha tudo. Senha com no mínimo 4 caracteres.');
+  if(!/^\S+@\S+\.\S+$/.test(email)) return mostrarErro('cad-erro','E-mail inválido.');
+  const lista=store.usuarios;
+  if(lista.some(u=>u.email===email)) return mostrarErro('cad-erro','E-mail já cadastrado.');
+  lista.push({nome,email,senha:btoa(senha)});
+  store.usuarios=lista;
+  logar({nome,email});
+}
+function entrar(){
+  const email=document.getElementById('log-email').value.trim().toLowerCase();
+  const senha=document.getElementById('log-senha').value;
+  const u=store.usuarios.find(u=>u.email===email&&u.senha===btoa(senha));
+  if(!u) return mostrarErro('log-erro','E-mail ou senha incorretos.');
+  logar(u);
+}
+function logar(u){
+  usuario=u;
+  localStorage.setItem('mf_sessao',u.email);
+  if(!contas().length) store.gravar('contas',[{id:uid(),nome:'Carteira',tipo:'Carteira',saldoInicial:0,cor:'#34a853'}]);
+  if(!resps().length) store.gravar('resp',[{id:uid(),nome:u.nome.split(' ')[0],cor:'#1a73e8'}]);
+  document.getElementById('dash-nome').textContent=u.nome.split(' ')[0];
+  mesView=new Date(); mesRel=new Date(); cartaoSel=null;
+  irPara('tela-app'); navegar('home');
+}
+function sair(){ localStorage.removeItem('mf_sessao'); usuario=null; irPara('tela-inicio'); }
+
+/* ================== HELPERS FINANCEIROS ================== */
+function trsDoMes(d, lista){
+  const a=d.getFullYear(), m=d.getMonth();
+  return (lista||trs()).filter(t=>{const x=dataDe(t);return x.getFullYear()===a&&x.getMonth()===m;});
+}
+function totais(lista){
+  const rec=lista.filter(t=>t.tipo==='receita').reduce((s,t)=>s+t.valor,0);
+  const des=lista.filter(t=>t.tipo==='despesa').reduce((s,t)=>s+t.valor,0);
+  return {rec,des};
+}
+function saldoConta(c){
+  let s=c.saldoInicial||0;
+  trs().forEach(t=>{
+    if(t.contaId!==c.id) return;
+    if(t.tipo==='receita') s+=t.valor;
+    else if(t.tipo==='despesa'&&!t.cartaoId) s-=t.valor;
+    else if(t.tipo==='pagamento') s-=t.valor;
+  });
+  return s;
+}
+function faturaChave(t,cc){ // "AAAA-MM" da fatura a que a compra pertence
+  const d=dataDe(t); let a=d.getFullYear(), m=d.getMonth();
+  if(d.getDate()>=cc.fechamento){ m++; if(m>11){m=0;a++} }
+  return a+'-'+String(m+1).padStart(2,'0');
+}
+function itensFatura(cc,d){
+  const chave=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  return trs().filter(t=>t.cartaoId===cc.id&&t.tipo==='despesa'&&faturaChave(t,cc)===chave);
+}
+function usadoCartao(cc){ return trs().filter(t=>t.cartaoId===cc.id&&t.tipo==='despesa'&&!t.pago).reduce((s,t)=>s+t.valor,0); }
+
+/* ================== RENDER GERAL ================== */
+function renderTudo(){ renderHome(); renderContas(); renderCartoes(); renderRelatorios(); }
+function mudarMes(d){ mesView.setMonth(mesView.getMonth()+d); renderHome(); }
+function mudarMesRel(d){ mesRel.setMonth(mesRel.getMonth()+d); renderRelatorios(); }
+
+function nomePagto(t){
+  if(t.cartaoId){ const c=cartoes().find(x=>x.id===t.cartaoId); return c?'💳 '+c.nome:''; }
+  if(t.contaId){ const c=contas().find(x=>x.id===t.contaId); return c?'🏦 '+c.nome:''; }
+  return '';
+}
+function nomeResp(t){
+  if(!t.respId) return '';
+  const r=resps().find(x=>x.id===t.respId);
+  return r?' • '+r.nome:'';
+}
+
+function renderHome(){
+  document.getElementById('dash-mes').textContent=mesLabel(mesView);
+  const lista=trsDoMes(mesView).sort((a,b)=>b.data.localeCompare(a.data));
+  const {rec,des}=totais(lista);
+  document.getElementById('dash-receitas').textContent=fmt(rec);
+  document.getElementById('dash-despesas').textContent=fmt(des);
+  const el=document.getElementById('dash-saldo');
+  el.textContent=fmt(rec-des);
+  el.style.color=rec-des<0?'#ffd0cc':'#fff';
+
+  const box=document.getElementById('lista-transacoes');
+  box.innerHTML='';
+  if(!lista.length){ box.innerHTML='<div class="vazio">Nenhuma transação neste mês.<br>Toque em + para adicionar.</div>'; return; }
+  lista.forEach(t=>{
+    const div=document.createElement('div'); div.className='transacao';
+    let cor,sinal,corV,icone;
+    if(t.tipo==='receita'){cor='#e6f4ea';sinal='+';corV='c-verde';icone=ICONES[t.cat]||'📌';}
+    else if(t.tipo==='pagamento'){cor='#e8f0fe';sinal='-';corV='c-azul';icone='💳';}
+    else{cor='#fce8e6';sinal='-';corV='c-vermelho';icone=ICONES[t.cat]||'📌';}
+    const dt=dataDe(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+    div.innerHTML=`<div class="t-icone" style="background:${cor}">${icone}</div>
+      <div class="t-info"><div class="t-desc">${t.desc}</div><div class="t-cat">${t.cat||'Pagamento'} • ${dt}${nomeResp(t)} ${nomePagto(t)?'• '+nomePagto(t):''}</div></div>
+      <div class="t-valor ${corV}">${sinal} ${fmt(t.valor)}</div>
+      <button class="t-del" onclick="excluirTr('${t.id}')">✕</button>`;
+    box.appendChild(div);
+  });
+}
+
+function excluirTr(id){
+  if(!confirm('Excluir esta transação?')) return;
+  store.gravar('tr', trs().filter(t=>t.id!==id));
+  renderTudo();
+}
+
+/* ================== CONTAS ================== */
+function renderContas(){
+  const lista=contas();
+  let total=0;
+  const box=document.getElementById('lista-contas');
+  box.innerHTML='';
+  if(!lista.length) box.innerHTML='<div class="vazio">Nenhuma conta cadastrada.</div>';
+  lista.forEach(c=>{
+    const s=saldoConta(c); total+=s;
+    const div=document.createElement('div'); div.className='item-lista';
+    div.innerHTML=`<div class="il-cor" style="background:${c.cor}">🏦</div>
+      <div class="il-info"><div class="il-nome">${c.nome}</div><div class="il-sub">${c.tipo}</div></div>
+      <div class="il-valor"><div class="v1 ${s<0?'c-vermelho':'c-verde'}">${fmt(s)}</div><div class="v2">saldo atual</div></div>
+      <div class="il-acoes"><button onclick="abrirConta('${c.id}')">✎</button><button onclick="excluirConta('${c.id}')">✕</button></div>`;
+    box.appendChild(div);
+  });
+  document.getElementById('contas-total').textContent=fmt(total);
+}
+function montarCores(boxId){
+  const box=document.getElementById(boxId);
+  box.innerHTML='';
+  CORES.forEach(c=>{
+    const b=document.createElement('button');
+    b.style.background=c;
+    b.className=c===corSel?'sel':'';
+    b.onclick=()=>{corSel=c;montarCores(boxId)};
+    box.appendChild(b);
+  });
+}
+function abrirConta(id){
+  editId=id||null; corSel=CORES[0];
+  const c=id?contas().find(x=>x.id===id):null;
+  document.getElementById('conta-modal-titulo').textContent=c?'Editar conta':'Nova conta';
+  document.getElementById('ct-nome').value=c?c.nome:'';
+  document.getElementById('ct-tipo').value=c?c.tipo:'Conta corrente';
+  document.getElementById('ct-saldo').value=c?c.saldoInicial:'';
+  if(c) corSel=c.cor;
+  montarCores('ct-cores');
+  document.getElementById('ct-erro').style.display='none';
+  abrir('modal-conta');
+}
+function salvarConta(){
+  const nome=document.getElementById('ct-nome').value.trim();
+  const tipo=document.getElementById('ct-tipo').value;
+  const saldo=parseFloat(document.getElementById('ct-saldo').value)||0;
+  if(!nome) return mostrarErro('ct-erro','Informe o nome da conta.');
+  const lista=contas();
+  if(editId){ const c=lista.find(x=>x.id===editId); Object.assign(c,{nome,tipo,saldoInicial:saldo,cor:corSel}); }
+  else lista.push({id:uid(),nome,tipo,saldoInicial:saldo,cor:corSel});
+  store.gravar('contas',lista);
+  fechar('modal-conta'); renderTudo();
+}
+function excluirConta(id){
+  if(trs().some(t=>t.contaId===id)) return alert('Esta conta tem transações vinculadas. Exclua-as primeiro.');
+  if(!confirm('Excluir esta conta?')) return;
+  store.gravar('contas',contas().filter(c=>c.id!==id));
+  renderTudo();
+}
+
+/* ================== CARTÕES ================== */
+function renderCartoes(){
+  const lista=cartoes();
+  const box=document.getElementById('lista-cartoes');
+  box.innerHTML='';
+  let totalAberto=0;
+  if(!lista.length) box.innerHTML='<div class="vazio">Nenhum cartão cadastrado.</div>';
+  lista.forEach(cc=>{
+    const usado=usadoCartao(cc); totalAberto+=usado;
+    const pct=cc.limite>0?Math.min(100,usado/cc.limite*100):0;
+    const div=document.createElement('div'); div.className='item-lista'; div.style.cursor='pointer';
+    div.onclick=e=>{ if(e.target.tagName!=='BUTTON'){ cartaoSel=cc.id; faturaView=new Date(); faturaResp=''; renderFatura(); } };
+    div.innerHTML=`<div class="il-cor" style="background:${cc.cor}">💳</div>
+      <div class="il-info"><div class="il-nome">${cc.nome}</div>
+        <div class="il-sub">Fecha dia ${cc.fechamento} • vence dia ${cc.vencimento}</div>
+        <div class="barra"><div style="width:${pct}%;background:${pct>85?'#ea4335':cc.cor}"></div></div>
+        <div class="il-sub">${fmt(usado)} de ${fmt(cc.limite)} (${pct.toFixed(0)}%)</div></div>
+      <div class="il-acoes"><button onclick="abrirCartao('${cc.id}')">✎</button><button onclick="excluirCartao('${cc.id}')">✕</button></div>`;
+    box.appendChild(div);
+  });
+  document.getElementById('cartoes-aberto').textContent=fmt(totalAberto);
+  renderFatura();
+}
+function renderFatura(){
+  const area=document.getElementById('fatura-area');
+  const cc=cartoes().find(x=>x.id===cartaoSel);
+  if(!cc){ area.innerHTML=cartoes().length?'<div class="vazio">Toque em um cartão para ver a fatura.</div>':''; return; }
+  const todos=itensFatura(cc,faturaView).sort((a,b)=>b.data.localeCompare(a.data));
+  const total=todos.reduce((s,t)=>s+t.valor,0);
+  const paga=todos.length>0&&todos.every(t=>t.pago);
+  // responsáveis presentes nesta fatura
+  const respsFatura=resps().filter(r=>todos.some(t=>t.respId===r.id));
+  if(faturaResp&&!respsFatura.some(r=>r.id===faturaResp)) faturaResp='';
+  const itens=faturaResp?todos.filter(t=>t.respId===faturaResp):todos;
+  const totalFiltro=itens.reduce((s,t)=>s+t.valor,0);
+  let html=`<div class="fatura-box">
+    <h3 style="margin:0 0 4px">Fatura — ${cc.nome}
+      ${todos.length?`<span class="chip ${paga?'pago':'aberta'}">${paga?'Paga':'Em aberto'}</span>`:''}</h3>
+    <div class="mes-nav" style="margin:8px 0">
+      <button onclick="mudarFatura(-1)">‹</button>
+      <div class="mes-atual">${mesLabel(faturaView)}</div>
+      <button onclick="mudarFatura(1)">›</button>
+    </div>`;
+  if(respsFatura.length)
+    html+=`<div class="campo" style="margin:4px 0 10px"><label>Filtrar por responsável</label>
+      <select onchange="faturaResp=this.value;renderFatura()">
+        <option value="">Todos</option>
+        ${respsFatura.map(r=>`<option value="${r.id}" ${r.id===faturaResp?'selected':''}>${r.nome}</option>`).join('')}
+      </select></div>`;
+  html+=`<div class="resumo-linha"><span>Total da fatura</span><b>${fmt(total)}</b></div>`;
+  if(faturaResp){
+    const nomeF=respsFatura.find(r=>r.id===faturaResp).nome;
+    html+=`<div class="resumo-linha"><span>Parte de ${nomeF} (${itens.length} de ${todos.length})</span><b class="c-azul">${fmt(totalFiltro)}</b></div>`;
+  }
+  html+=`<div class="resumo-linha"><span>Vencimento</span><b>dia ${cc.vencimento}</b></div>`;
+  if(!itens.length) html+='<div class="vazio">Sem lançamentos nesta fatura.</div>';
+  itens.forEach(t=>{
+    const dt=dataDe(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+    html+=`<div class="transacao"><div class="t-icone" style="background:#fce8e6">${ICONES[t.cat]||'📌'}</div>
+      <div class="t-info"><div class="t-desc">${t.desc}</div><div class="t-cat">${t.cat} • ${dt}${nomeResp(t)}</div></div>
+      <div class="t-valor c-vermelho">- ${fmt(t.valor)}</div>
+      <button class="t-del" onclick="excluirTr('${t.id}')">✕</button></div>`;
+  });
+  if(todos.length&&!paga) html+=`<button class="btn btn-verde" style="margin-top:14px" onclick="abrirPagar()">Pagar fatura (${fmt(todos.filter(t=>!t.pago).reduce((s,t)=>s+t.valor,0))})</button>`;
+  html+='</div>';
+  area.innerHTML=html;
+}
+function mudarFatura(d){ faturaView.setMonth(faturaView.getMonth()+d); renderFatura(); }
+function abrirCartao(id){
+  editId=id||null; corSel=CORES[0];
+  const c=id?cartoes().find(x=>x.id===id):null;
+  document.getElementById('cartao-modal-titulo').textContent=c?'Editar cartão':'Novo cartão';
+  document.getElementById('cc-nome').value=c?c.nome:'';
+  document.getElementById('cc-limite').value=c?c.limite:'';
+  document.getElementById('cc-fech').value=c?c.fechamento:'';
+  document.getElementById('cc-venc').value=c?c.vencimento:'';
+  if(c) corSel=c.cor;
+  montarCores('cc-cores');
+  document.getElementById('cc-erro').style.display='none';
+  abrir('modal-cartao');
+}
+function salvarCartao(){
+  const nome=document.getElementById('cc-nome').value.trim();
+  const limite=parseFloat(document.getElementById('cc-limite').value);
+  const fech=parseInt(document.getElementById('cc-fech').value);
+  const venc=parseInt(document.getElementById('cc-venc').value);
+  if(!nome||!limite||limite<=0) return mostrarErro('cc-erro','Informe nome e limite.');
+  if(!fech||fech<1||fech>28||!venc||venc<1||venc>28) return mostrarErro('cc-erro','Dias de fechamento e vencimento entre 1 e 28.');
+  const lista=cartoes();
+  if(editId){ const c=lista.find(x=>x.id===editId); Object.assign(c,{nome,limite,fechamento:fech,vencimento:venc,cor:corSel}); }
+  else lista.push({id:uid(),nome,limite,fechamento:fech,vencimento:venc,cor:corSel});
+  store.gravar('cartoes',lista);
+  fechar('modal-cartao'); renderTudo();
+}
+function excluirCartao(id){
+  if(trs().some(t=>t.cartaoId===id)) return alert('Este cartão tem lançamentos vinculados. Exclua-os primeiro.');
+  if(!confirm('Excluir este cartão?')) return;
+  if(cartaoSel===id) cartaoSel=null;
+  store.gravar('cartoes',cartoes().filter(c=>c.id!==id));
+  renderTudo();
+}
+function abrirPagar(){
+  const cc=cartoes().find(x=>x.id===cartaoSel);
+  const pendentes=itensFatura(cc,faturaView).filter(t=>!t.pago);
+  const total=pendentes.reduce((s,t)=>s+t.valor,0);
+  document.getElementById('pg-info').textContent=`${cc.nome} — ${mesLabel(faturaView)}`;
+  document.getElementById('pg-valor').textContent=fmt(total);
+  const sel=document.getElementById('pg-conta');
+  sel.innerHTML=contas().map(c=>`<option value="${c.id}">${c.nome} (${fmt(saldoConta(c))})</option>`).join('');
+  document.getElementById('pg-erro').style.display='none';
+  abrir('modal-pagar');
+}
+function confirmarPagamento(){
+  const contaId=document.getElementById('pg-conta').value;
+  if(!contaId) return mostrarErro('pg-erro','Cadastre uma conta primeiro.');
+  const cc=cartoes().find(x=>x.id===cartaoSel);
+  const lista=trs();
+  const pendentes=lista.filter(t=>t.cartaoId===cc.id&&t.tipo==='despesa'&&!t.pago&&faturaChave(t,cc)===faturaView.getFullYear()+'-'+String(faturaView.getMonth()+1).padStart(2,'0'));
+  const total=pendentes.reduce((s,t)=>s+t.valor,0);
+  if(total<=0) return fechar('modal-pagar');
+  pendentes.forEach(t=>t.pago=true);
+  lista.push({id:uid(),tipo:'pagamento',desc:'Pagamento fatura '+cc.nome,valor:total,data:new Date().toISOString().slice(0,10),contaId,cartaoId:cc.id});
+  store.gravar('tr',lista);
+  fechar('modal-pagar'); renderTudo();
+}
+
+/* ================== RESPONSÁVEIS ================== */
+function abrirResp(){
+  renderResp();
+  document.getElementById('rp-nome').value='';
+  document.getElementById('rp-erro').style.display='none';
+  abrir('modal-resp');
+}
+function renderResp(){
+  const box=document.getElementById('lista-resp');
+  const lista=resps();
+  box.innerHTML=lista.length?'':'<div class="vazio">Nenhum responsável cadastrado.</div>';
+  lista.forEach((r,i)=>{
+    const div=document.createElement('div'); div.className='resp-item';
+    div.innerHTML=`<div class="resp-bola" style="background:${r.cor}">${r.nome.charAt(0).toUpperCase()}</div>
+      <span>${r.nome}</span>
+      <button class="t-del" onclick="delResp('${r.id}')">✕</button>`;
+    box.appendChild(div);
+  });
+}
+function addResp(){
+  const nome=document.getElementById('rp-nome').value.trim();
+  if(!nome) return mostrarErro('rp-erro','Informe o nome.');
+  const lista=resps();
+  lista.push({id:uid(),nome,cor:CORES[lista.length%CORES.length]});
+  store.gravar('resp',lista);
+  document.getElementById('rp-nome').value='';
+  renderResp(); renderTudo();
+}
+function delResp(id){
+  if(trs().some(t=>t.respId===id)) return alert('Há transações vinculadas a este responsável.');
+  store.gravar('resp',resps().filter(r=>r.id!==id));
+  renderResp(); renderTudo();
+}
+
+/* ================== TRANSAÇÃO ================== */
+function abrirModalTr(){
+  setTipo('despesa');
+  document.getElementById('tr-desc').value='';
+  document.getElementById('tr-valor').value='';
+  document.getElementById('tr-data').value=new Date().toISOString().slice(0,10);
+  document.getElementById('tr-erro').style.display='none';
+  abrir('modal-tr');
+}
+function setTipo(t){
+  tipoSel=t;
+  document.getElementById('bt-receita').className=t==='receita'?'sel-receita':'';
+  document.getElementById('bt-despesa').className=t==='despesa'?'sel-despesa':'';
+  document.getElementById('tr-cat').innerHTML=CATS[t].map(c=>`<option>${c}</option>`).join('');
+  montarPagto();
+  const sel=document.getElementById('tr-resp');
+  sel.innerHTML='<option value="">— Sem responsável —</option>'+resps().map(r=>`<option value="${r.id}">${r.nome}</option>`).join('');
+}
+function montarPagto(){
+  const sel=document.getElementById('tr-pagto');
+  let html=contas().map(c=>`<option value="ct:${c.id}">🏦 ${c.nome}</option>`).join('');
+  if(tipoSel==='despesa') html+=cartoes().map(c=>`<option value="cc:${c.id}">💳 ${c.nome}</option>`).join('');
+  sel.innerHTML=html||'<option value="">— Cadastre uma conta —</option>';
+  sel.onchange=atualizaParcelas;
+  atualizaParcelas();
+}
+function atualizaParcelas(){
+  const v=document.getElementById('tr-pagto').value;
+  const ehCartao=v.startsWith('cc:');
+  document.getElementById('box-parcelas').style.display=ehCartao?'block':'none';
+  if(ehCartao){
+    const sel=document.getElementById('tr-parcelas');
+    sel.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}x${i?'':' (à vista)'}</option>`).join('');
+  }
+}
+function salvarTransacao(){
+  const desc=document.getElementById('tr-desc').value.trim();
+  const valor=parseFloat(document.getElementById('tr-valor').value);
+  const data=document.getElementById('tr-data').value;
+  const pagto=document.getElementById('tr-pagto').value;
+  const respId=document.getElementById('tr-resp').value||null;
+  const cat=document.getElementById('tr-cat').value;
+  if(!desc||!valor||valor<=0||!data) return mostrarErro('tr-erro','Preencha descrição, valor e data.');
+  if(!pagto) return mostrarErro('tr-erro','Cadastre uma conta na aba Contas.');
+  const lista=trs();
+  const base={tipo:tipoSel,cat,respId};
+  if(pagto.startsWith('cc:')){
+    const cartaoId=pagto.slice(3);
+    const n=parseInt(document.getElementById('tr-parcelas').value)||1;
+    const vParc=Math.round(valor/n*100)/100;
+    for(let i=0;i<n;i++){
+      const d=new Date(data+'T12:00:00'); d.setMonth(d.getMonth()+i);
+      lista.push({...base,id:uid(),cartaoId,valor:vParc,data:d.toISOString().slice(0,10),
+        desc:n>1?`${desc} (${i+1}/${n})`:desc,pago:false});
+    }
+  } else {
+    lista.push({...base,id:uid(),contaId:pagto.slice(3),valor,desc,data});
+  }
+  store.gravar('tr',lista);
+  fechar('modal-tr');
+  mesView=new Date(data+'T12:00:00');
+  renderTudo();
+}
+
+/* ================== MINHA ANÁLISE ================== */
+let maRespId=null;
+const RENDA_PADRAO=5000;
+function respAnalise(){
+  const lista=resps();
+  if(!lista.length) return null;
+  let r=maRespId?lista.find(x=>x.id===maRespId):null;
+  if(!r&&usuario){ // tenta casar com o 1º nome do usuário logado
+    const pn=usuario.nome.split(' ')[0].toLowerCase();
+    r=lista.find(x=>x.nome.toLowerCase().includes(pn));
+  }
+  if(!r) r=lista[0];
+  maRespId=r.id;
+  return r;
+}
+function salvarRenda(v){
+  const r=respAnalise();
+  if(!r) return;
+  const lista=resps();
+  const x=lista.find(i=>i.id===r.id);
+  x.renda=parseFloat(v)||0;
+  store.gravar('resp',lista);
+  renderRelatorios();
+}
+function renderMinhaAnalise(listaMes){
+  const r=respAnalise();
+  const sel=document.getElementById('ma-resp');
+  sel.innerHTML=resps().map(x=>`<option value="${x.id}" ${x.id===maRespId?'selected':''}>${x.nome}</option>`).join('');
+  if(!r){ return; }
+  const renda=(r.renda!==undefined&&r.renda!==null)?r.renda:RENDA_PADRAO;
+  const inp=document.getElementById('ma-renda');
+  if(document.activeElement!==inp) inp.value=renda;
+
+  const minhas=listaMes.filter(t=>t.tipo==='despesa'&&t.respId===r.id);
+  const total=minhas.reduce((s,t)=>s+t.valor,0);
+  const saldo=renda-total;
+  const pct=renda>0?total/renda*100:0;
+  document.getElementById('ma-kpi-renda').textContent=fmt(renda);
+  document.getElementById('ma-kpi-desp').textContent=fmt(total);
+  const elS=document.getElementById('ma-kpi-saldo');
+  elS.textContent=fmt(saldo);
+  elS.className='c-valor '+(saldo<0?'c-vermelho':'c-verde');
+  const elP=document.getElementById('ma-kpi-pct');
+  elP.textContent=pct.toFixed(0)+'%';
+  elP.className='c-valor '+(pct>80?'c-vermelho':pct>50?'':'c-verde');
+  if(pct>50&&pct<=80) elP.style.color='#b06000'; else elP.style.color='';
+
+  // 6 meses: minhas despesas (barras) × renda (linha)
+  const labels=[],meus=[],rendas=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(mesRel.getFullYear(),mesRel.getMonth()-i,1);
+    labels.push(d.toLocaleDateString('pt-BR',{month:'short'}));
+    meus.push(trsDoMes(d).filter(t=>t.tipo==='despesa'&&t.respId===r.id).reduce((s,t)=>s+t.valor,0));
+    rendas.push(renda);
+  }
+  desenhar('graf-minha',{type:'bar',
+    data:{labels,datasets:[
+      {label:'Minhas despesas',data:meus,backgroundColor:'#ea4335',borderRadius:5,order:2},
+      {type:'line',label:'Renda',data:rendas,borderColor:'#1a73e8',backgroundColor:'#1a73e8',borderWidth:2,pointRadius:3,order:1}]},
+    options:{plugins:{legend:{labels:{boxWidth:14,font:{size:12}}}},scales:{y:{beginAtZero:true}}}});
+}
+
+/* ================== RELATÓRIOS ================== */
+function desenhar(id,config){
+  if(charts[id]){charts[id].destroy();delete charts[id]}
+  if(typeof Chart==='undefined') return;
+  charts[id]=new Chart(document.getElementById(id),config);
+}
+function renderRelatorios(){
+  document.getElementById('rel-mes').textContent=mesLabel(mesRel);
+  const lista=trsDoMes(mesRel);
+  const {rec,des}=totais(lista);
+  const el=document.getElementById('rel-resultado');
+  el.textContent=fmt(rec-des);
+  el.style.color=rec-des<0?'#ffd0cc':'#fff';
+
+  renderMinhaAnalise(lista);
+
+  /* evolução 6 meses */
+  const labels=[],recs=[],dess=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(mesRel.getFullYear(),mesRel.getMonth()-i,1);
+    labels.push(d.toLocaleDateString('pt-BR',{month:'short'}));
+    const t=totais(trsDoMes(d));
+    recs.push(t.rec); dess.push(t.des);
+  }
+  desenhar('graf-evolucao',{type:'bar',
+    data:{labels,datasets:[
+      {label:'Receitas',data:recs,backgroundColor:'#34a853',borderRadius:5},
+      {label:'Despesas',data:dess,backgroundColor:'#ea4335',borderRadius:5}]},
+    options:{plugins:{legend:{labels:{boxWidth:14,font:{size:12}}}},scales:{y:{beginAtZero:true}}}});
+
+  /* categorias */
+  const porCat={};
+  lista.filter(t=>t.tipo==='despesa').forEach(t=>porCat[t.cat]=(porCat[t.cat]||0)+t.valor);
+  const cl=Object.keys(porCat);
+  const cv1=document.getElementById('graf-categorias'), cz=document.getElementById('graf-cat-vazio');
+  if(!cl.length){cv1.style.display='none';cz.style.display='block';if(charts['graf-categorias']){charts['graf-categorias'].destroy();delete charts['graf-categorias']}}
+  else{cv1.style.display='block';cz.style.display='none';
+    desenhar('graf-categorias',{type:'doughnut',
+      data:{labels:cl,datasets:[{data:cl.map(l=>porCat[l]),backgroundColor:CORES,borderWidth:2}]},
+      options:{plugins:{legend:{position:'right',labels:{boxWidth:14,font:{size:12}}}},cutout:'62%'}});}
+
+  /* responsáveis */
+  const porResp={};
+  lista.filter(t=>t.tipo==='despesa'&&t.respId).forEach(t=>{
+    const r=resps().find(x=>x.id===t.respId);
+    if(r) porResp[r.nome]=(porResp[r.nome]||0)+t.valor;
+  });
+  const rl=Object.keys(porResp);
+  const cv2=document.getElementById('graf-resp'), rz=document.getElementById('graf-resp-vazio');
+  if(!rl.length){cv2.style.display='none';rz.style.display='block';if(charts['graf-resp']){charts['graf-resp'].destroy();delete charts['graf-resp']}}
+  else{cv2.style.display='block';rz.style.display='none';
+    desenhar('graf-resp',{type:'bar',
+      data:{labels:rl,datasets:[{data:rl.map(l=>porResp[l]),backgroundColor:CORES,borderRadius:5}]},
+      options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});}
+
+  /* resumo */
+  const cartaoMes=lista.filter(t=>t.tipo==='despesa'&&t.cartaoId).reduce((s,t)=>s+t.valor,0);
+  const contaMes=des-cartaoMes;
+  const maior=cl.length?cl.reduce((a,b)=>porCat[a]>porCat[b]?a:b):'—';
+  document.getElementById('rel-resumo').innerHTML=`
+    <div class="resumo-linha"><span>Receitas</span><b class="c-verde">${fmt(rec)}</b></div>
+    <div class="resumo-linha"><span>Despesas totais</span><b class="c-vermelho">${fmt(des)}</b></div>
+    <div class="resumo-linha"><span>— no cartão de crédito</span><b>${fmt(cartaoMes)}</b></div>
+    <div class="resumo-linha"><span>— débito / dinheiro</span><b>${fmt(contaMes)}</b></div>
+    <div class="resumo-linha"><span>Maior categoria de gasto</span><b>${maior}</b></div>
+    <div class="resumo-linha" style="border:none"><span>Resultado do mês</span><b class="${rec-des<0?'c-vermelho':'c-verde'}">${fmt(rec-des)}</b></div>`;
+}
+
+/* ================== IMPORTAÇÃO — PLANILHA DE CARTÕES ================== */
+/* Mesma fonte do Dashboard Cartões: aba "Despesas" (estrutura pivô),
+   lida via gviz/JSONP — funciona até abrindo o arquivo local (file://). */
+const IMP = {
+  sheetId:'1tl1d78Z3QDMA_IfEc-bLGqBI0yaF5raQwrRRFdbMvtc',
+  tab:'Despesas',
+  col:{compra:1,loja:2,cartao:3,venc:4,resp:5,data:6,valor:7,parc:8,firstParcCol:9},
+  startYear:2025, startMonth:10, nMonths:14, dataStart:3, closingOffset:7
+};
+function gvizFetch(sheetId,tab){
+  return new Promise((resolve,reject)=>{
+    const cb='__gvizCb_'+Math.random().toString(36).slice(2);
+    let done=false, script;
+    const cleanup=()=>{ try{delete window[cb]}catch(e){window[cb]=undefined}
+      if(script&&script.parentNode) script.parentNode.removeChild(script); };
+    window[cb]=data=>{ done=true; cleanup();
+      if(!data||data.status==='error') return reject(new Error('Aba não encontrada ou planilha sem acesso público'));
+      resolve(data.table); };
+    script=document.createElement('script');
+    script.src=`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json;responseHandler:${cb}&sheet=${encodeURIComponent(tab)}&_ts=${Date.now()}`;
+    script.onerror=()=>{ if(!done){cleanup();reject(new Error('Falha de rede ou planilha sem acesso público'))} };
+    document.head.appendChild(script);
+    setTimeout(()=>{ if(!done){cleanup();reject(new Error('Timeout (15s)'))} },15000);
+  });
+}
+function parseDateGviz(v){
+  if(!v) return null;
+  if(typeof v==='string'){
+    let m=v.match(/Date\((\d+),(\d+),(\d+)/);
+    if(m) return new Date(+m[1],+m[2],+m[3]);
+    m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(m) return new Date(+m[3],+m[2]-1,+m[1]);
+    const d=new Date(v); return isNaN(d)?null:d;
+  }
+  if(v instanceof Date) return v;
+  return null;
+}
+function chutarCategoria(txt){
+  const s=String(txt||'').toLowerCase();
+  if(/netflix|spotify|disney|hbo|max|prime|youtube|globoplay|paramount|apple|deezer|crunchyroll/.test(s)) return 'Assinaturas';
+  if(/mercado|supermerc|atacad|padaria|açougue|hortifruti|ifood|restaurante|lanche/.test(s)) return 'Alimentação';
+  if(/uber|99|combust|gasolina|posto|estacionamento/.test(s)) return 'Transporte';
+  if(/farm[aá]cia|drogaria|m[eé]dico|consulta|exame/.test(s)) return 'Saúde';
+  if(/curso|faculdade|escola|livro/.test(s)) return 'Educação';
+  if(/cinema|show|jogo|game|steam|viagem|hotel/.test(s)) return 'Lazer';
+  return 'Compras';
+}
+async function importarPlanilha(){
+  if(!confirm('Importar dados da planilha de cartões?\n\nLançamentos importados anteriormente serão substituídos pelos dados atuais da planilha. Lançamentos criados manualmente não são afetados.')) return;
+  const btn=document.getElementById('btn-importar');
+  btn.textContent='Importando…'; btn.disabled=true;
+  try{
+    const table=await gvizFetch(IMP.sheetId,IMP.tab);
+    const rows=table.rows||[];
+    const C=IMP.col;
+    const listaCartoes=cartoes(), listaResps=resps();
+    const novos=[]; let nCompras=0, novosCartoes=0, novosResps=0;
+
+    const acharCartao=nome=>{
+      let c=listaCartoes.find(x=>x.nome.toLowerCase()===nome.toLowerCase());
+      return c;
+    };
+    const acharResp=nome=>{
+      let r=listaResps.find(x=>x.nome.toLowerCase()===nome.toLowerCase());
+      return r;
+    };
+
+    for(let r=IMP.dataStart;r<rows.length;r++){
+      const cels=rows[r].c||[];
+      const cell=i=>cels[i]?(cels[i].v!==undefined?cels[i].v:null):null;
+      const compra=String(cell(C.compra)||'').trim();
+      const loja=String(cell(C.loja)||'').trim();
+      const nomeCartao=String(cell(C.cartao)||'').trim();
+      const venc=Math.min(28,Math.max(1,Number(cell(C.venc))||1));
+      const nomeResp=String(cell(C.resp)||'').trim();
+      const dataCompra=parseDateGviz(cell(C.data));
+      const valor=Number(cell(C.valor));
+      const parc=Math.max(1,Math.floor(Number(cell(C.parc))||1));
+      if(!dataCompra||isNaN(valor)||!nomeCartao||!nomeResp) continue;
+      nCompras++;
+
+      // cartão (cria se não existir; fechamento estimado = vencimento - 7 dias)
+      let cartao=acharCartao(nomeCartao);
+      if(!cartao){
+        let fech=venc-IMP.closingOffset; if(fech<2) fech+=28; fech=Math.min(28,Math.max(2,fech));
+        cartao={id:uid(),nome:nomeCartao,limite:5000,fechamento:fech,vencimento:venc,cor:CORES[(listaCartoes.length)%CORES.length],imp:true};
+        listaCartoes.push(cartao); novosCartoes++;
+      }
+      // responsável
+      let resp=acharResp(nomeResp);
+      if(!resp){
+        resp={id:uid(),nome:nomeResp,cor:CORES[listaResps.length%CORES.length]};
+        listaResps.push(resp); novosResps++;
+      }
+
+      const descBase=compra+(loja?' — '+loja:'');
+      const cat=chutarCategoria(compra+' '+loja);
+      const valorFallback=Math.round(valor/parc*100)/100;
+
+      // parcelas marcadas na matriz pivô
+      const parcelas=[];
+      for(let k=0;k<IMP.nMonths;k++){
+        const vNum=Number(cell(C.firstParcCol+2*k));
+        const sStr=String(cell(C.firstParcCol+2*k+1)||'').trim();
+        if((isNaN(vNum)||vNum<=0)&&sStr==='') continue;
+        parcelas.push({mes:new Date(IMP.startYear,IMP.startMonth+k,1),
+          valor:(!isNaN(vNum)&&vNum>0)?vNum:valorFallback,
+          paga:sStr.toLowerCase()==='pago'});
+      }
+      // fallback: sem marcação na pivô, distribui a partir da data da compra
+      if(!parcelas.length){
+        const offset=(dataCompra.getDate()<(venc-IMP.closingOffset))?0:1;
+        for(let p=0;p<parc;p++)
+          parcelas.push({mes:new Date(dataCompra.getFullYear(),dataCompra.getMonth()+offset+p,1),valor:valorFallback,paga:false});
+      }
+      parcelas.sort((a,b)=>a.mes-b.mes);
+      parcelas.forEach((p,i)=>{
+        // dia 1 garante que a parcela caia na fatura do próprio mês (dia 1 < fechamento)
+        novos.push({id:uid(),imp:true,tipo:'despesa',cat,
+          desc:parcelas.length>1?`${descBase} (${i+1}/${parcelas.length})`:descBase,
+          valor:p.valor,data:p.mes.toISOString().slice(0,10),
+          cartaoId:cartao.id,respId:resp.id,pago:p.paga});
+      });
+    }
+
+    // substitui apenas o que veio de importações anteriores
+    const manuais=trs().filter(t=>!t.imp);
+    store.gravar('tr',manuais.concat(novos));
+    store.gravar('cartoes',listaCartoes);
+    store.gravar('resp',listaResps);
+    renderTudo();
+    alert(`Importação concluída!\n\n• ${nCompras} compras (${novos.length} parcelas)\n• ${novosCartoes} cartão(ões) novo(s)\n• ${novosResps} responsável(is) novo(s)\n\nDica: ajuste o limite dos cartões importados em ✎ (padrão R$ 5.000).`);
+  }catch(e){
+    alert('Não consegui ler a planilha: '+e.message+'\n\nVerifique sua conexão e se a planilha está compartilhada como "Qualquer pessoa com o link (Leitor)".');
+  }finally{
+    btn.textContent='⤓ Importar planilha'; btn.disabled=false;
+  }
+}
+
+/* ================== SESSÃO ================== */
+(function(){
+  const email=localStorage.getItem('mf_sessao');
+  if(email){ const u=store.usuarios.find(u=>u.email===email); if(u) logar(u); }
+})();
+</script>
+</body>
+</html>
